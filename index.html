@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#00e5a0;--accent-dim:rgba(0,229,160,0.13);--accent-glow:rgba(0,229,160,0.35);
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#22222f;
+  --text:#f0f0f8;--text2:#8888aa;--text3:#55556a;
+  --border:rgba(255,255,255,0.07);--red:#ff4466;--yellow:#ffcc00;--green:#55ff99;
+  --radius:12px;--rsm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'Barlow Condensed',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:16px;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+.hidden{display:none!important;}
+button{cursor:pointer;border:none;outline:none;font-family:inherit;}
+input,select{font-family:inherit;outline:none;}
+.bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:.05em;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--rsm);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;transition:all .15s;cursor:pointer;border:none;}
+.btn-accent{background:var(--accent);color:#000;}
+.btn-accent:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 18px var(--accent-glow);}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--bg4);}
+.btn-danger{background:rgba(255,68,102,.15);color:var(--red);border:1px solid rgba(255,68,102,.25);}
+.btn-danger:hover{background:rgba(255,68,102,.28);}
+.btn-sm{padding:6px 14px;font-size:13px;}
+.btn-xs{padding:4px 10px;font-size:12px;}
+.input-field{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:var(--rsm);font-size:15px;width:100%;transition:border-color .15s;}
+.input-field:focus{border-color:var(--accent);}
+.input-field::placeholder{color:var(--text3);}
+.field-label{font-size:12px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px;}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:26px;max-width:460px;width:100%;max-height:88vh;overflow-y:auto;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;color:var(--accent);margin-bottom:16px;}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+
+/* PHASE BANNER */
+.phase-banner{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;}
+.phase-badge{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:20px;flex-shrink:0;}
+.phase-1 .phase-badge{background:rgba(255,204,0,.15);color:var(--yellow);border:1px solid rgba(255,204,0,.3);}
+.phase-2 .phase-badge{background:rgba(0,229,160,.13);color:var(--accent);border:1px solid rgba(0,229,160,.3);}
+.phase-3 .phase-badge{background:rgba(85,255,153,.13);color:var(--green);border:1px solid rgba(85,255,153,.3);}
+.phase-desc{font-size:13px;color:var(--text2);line-height:1.4;flex:1;}
+.phase-action{flex-shrink:0;}
+
+/* TOPBAR */
+#app{display:none;flex-direction:column;min-height:100vh;}
+#app.on{display:flex;}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;height:54px;gap:12px;}
+.topbar-name{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.08em;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.icon-btn{width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);transition:all .15s;font-size:16px;flex-shrink:0;}
+.icon-btn:hover{background:var(--bg4);color:var(--text);}
+.top-split{min-width:90px;}
+.top-split-track{height:5px;border-radius:3px;overflow:hidden;display:flex;}
+.top-split-b{background:var(--yellow);height:100%;transition:width .3s;}
+.top-split-w{background:var(--accent);height:100%;flex:1;}
+.top-split-lbls{display:flex;justify-content:space-between;font-size:10px;margin-top:2px;}
+
+/* CONTENT */
+.content{flex:1;padding:18px 16px;max-width:680px;margin:0 auto;width:100%;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;}
+.stat-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--accent);line-height:1;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+
+/* DEPOSIT */
+.dep-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:18px;}
+.dep-card-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.06em;margin-bottom:14px;}
+.dep-inputs{display:flex;gap:8px;margin-bottom:12px;}
+.dep-inputs .input-field:first-child{width:140px;flex-shrink:0;}
+.dep-inputs .input-field:last-child{flex:1;}
+.split-preview{background:var(--bg3);border-radius:var(--rsm);padding:14px;margin-bottom:12px;}
+.sp-title{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.sp-bucket{margin-bottom:10px;}
+.sp-bucket-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.sp-bucket-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.sp-bucket-total{font-family:'Bebas Neue',sans-serif;font-size:16px;}
+.sp-account-tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;display:inline-block;margin-bottom:5px;}
+.sp-row{display:flex;justify-content:space-between;align-items:center;padding:2px 0 2px 8px;}
+.sp-name{color:var(--text2);font-size:13px;}
+.sp-amt{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--accent);}
+.sp-divider{height:1px;background:var(--border);margin:8px 0;}
+.sp-grand{display:flex;justify-content:space-between;align-items:center;}
+.sp-grand-lbl{font-size:13px;font-weight:700;color:var(--text2);}
+.sp-grand-val{font-family:'Bebas Neue',sans-serif;font-size:18px;}
+.dep-btns{display:flex;gap:8px;}
+
+/* ACCOUNT TAGS */
+.tag-sofi-c{background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.25);}
+.tag-sofi-s{background:rgba(139,92,246,.15);color:#a78bfa;border:1px solid rgba(139,92,246,.25);}
+.tag-chime-c{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.25);}
+.tag-chime-s{background:rgba(236,72,153,.15);color:#f472b6;border:1px solid rgba(236,72,153,.25);}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;}
+.tab{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;border-bottom:2px solid transparent;transition:all .15s;}
+.tab .ti{font-size:17px;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* CAT CARDS */
+.group-block{margin-bottom:16px;}
+.group-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.group-lbl-tag{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;}
+.cat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:7px;transition:border-color .25s,background .25s;}
+.cat-card.funded{border-color:rgba(85,255,153,.35);background:linear-gradient(135deg,var(--bg2) 80%,rgba(85,255,153,.04));}
+.cat-card.overfunded{border-color:rgba(255,204,0,.35);background:linear-gradient(135deg,var(--bg2) 80%,rgba(255,204,0,.04));}
+.cat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+.cat-left{flex:1;}
+.cat-name{font-weight:600;font-size:15px;}
+.cat-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.cat-status{font-size:11px;font-weight:700;margin-top:3px;letter-spacing:.04em;}
+.cat-status.funded{color:var(--green);}
+.cat-status.overfunded{color:var(--yellow);}
+.cat-right{text-align:right;flex-shrink:0;}
+.cat-bal{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;}
+.cat-bal.funded{color:var(--green);}
+.cat-bal.overfunded{color:var(--yellow);}
+.cat-of{font-size:11px;color:var(--text3);}
+.prog{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .4s ease;}
+.prog-fill.near{background:var(--yellow);}
+.prog-fill.funded{background:var(--green);}
+.prog-over{height:3px;border-radius:2px;margin-top:3px;overflow:hidden;background:rgba(255,204,0,.12);}
+.prog-over-fill{height:100%;border-radius:2px;background:var(--yellow);animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+.empty-state{color:var(--text3);text-align:center;padding:28px 16px;font-size:14px;}
+
+/* DEBT TRACKER */
+.debt-tracker{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+.debt-tracker-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.06em;margin-bottom:4px;}
+.debt-target-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,68,102,.1);border:1px solid rgba(255,68,102,.2);color:var(--red);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.debt-list{display:flex;flex-direction:column;gap:6px;}
+.debt-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--rsm);background:var(--bg3);border:1px solid var(--border);}
+.debt-item.current{background:rgba(255,68,102,.08);border-color:rgba(255,68,102,.25);}
+.debt-item.done{opacity:.45;}
+.debt-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--text3);width:20px;flex-shrink:0;}
+.debt-item.current .debt-num{color:var(--red);}
+.debt-info{flex:1;}
+.debt-name{font-size:13px;font-weight:600;}
+.debt-bal{font-size:12px;color:var(--text2);}
+.debt-item.current .debt-name{color:var(--red);}
+.debt-funded{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--text3);text-align:right;}
+.debt-item.current .debt-funded{color:var(--red);}
+.debt-check{color:var(--green);font-size:16px;}
+
+/* BUCKET CARDS */
+.bucket-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;}
+.bucket-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.bucket-left{flex:1;}
+.bucket-name{font-weight:600;font-size:16px;margin-bottom:3px;}
+.bucket-account{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;display:inline-block;margin-bottom:4px;}
+.bucket-pct{font-size:12px;color:var(--text2);}
+.bucket-right{text-align:right;}
+.bucket-bal{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);line-height:1;}
+.bucket-goal{font-size:11px;color:var(--text3);margin-top:2px;}
+.bucket-goal.reached{color:var(--green);font-weight:700;}
+
+/* LOG */
+.log-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;}
+.log-hdr{padding:12px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.log-hdr-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.06em;}
+.log-entry{padding:11px 15px;border-bottom:1px solid var(--border);}
+.log-entry:last-child{border-bottom:none;}
+.log-entry:hover{background:var(--bg3);}
+.log-top{display:flex;justify-content:space-between;align-items:center;}
+.log-src{font-weight:600;font-size:14px;}
+.log-amt{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--accent);}
+.log-date{font-size:11px;color:var(--text3);margin-top:1px;}
+.log-moves{margin-top:8px;display:flex;flex-direction:column;gap:3px;}
+.log-move{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.log-move-acct{padding:1px 7px;border-radius:20px;font-weight:600;font-size:11px;}
+.log-move-amt{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--accent);}
+.log-empty{padding:28px;text-align:center;color:var(--text3);font-size:14px;}
+.log-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+
+/* SETTINGS / PANELS */
+#settings-panel,#history-panel,#phase-modal-wrap{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;}
+#phase-modal-wrap{z-index:800;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;}
+.panel-topbar{position:sticky;top:0;background:rgba(10,10,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px;height:54px;display:flex;align-items:center;gap:14px;z-index:10;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.08em;color:var(--accent);}
+.panel-content{max-width:600px;margin:0 auto;padding:22px 16px 80px;width:100%;}
+.s-section{margin-bottom:26px;}
+.s-section-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.06em;color:var(--text2);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+.s-row{display:flex;gap:8px;align-items:center;margin-bottom:9px;}
+.s-row .input-field{flex:1;}
+.group-blk{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.group-blk-hdr{padding:10px 14px;display:flex;align-items:center;gap:8px;background:var(--bg3);border-bottom:1px solid var(--border);}
+.group-blk-hdr .input-field{flex:1;}
+.group-blk-body{padding:12px 14px;}
+.add-line-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:1px dashed var(--border);color:var(--text2);padding:7px 12px;border-radius:var(--rsm);font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .15s;margin-top:4px;}
+.add-line-btn:hover{border-color:var(--accent);color:var(--accent);}
+.del-btn{width:30px;height:30px;min-width:30px;background:rgba(255,68,102,.1);border:none;color:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:background .15s;flex-shrink:0;}
+.del-btn:hover{background:rgba(255,68,102,.26);}
+
+/* SPLIT BAR */
+.split-track-row{display:flex;height:28px;border-radius:var(--rsm);overflow:hidden;margin-bottom:6px;cursor:ew-resize;user-select:none;}
+.split-bills-seg{background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000;white-space:nowrap;overflow:hidden;transition:width .1s;}
+.split-wealth-seg{background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000;flex:1;white-space:nowrap;overflow:hidden;}
+.split-pct-inputs{display:flex;gap:10px;align-items:center;margin-top:6px;}
+.split-pct-inputs .input-field{max-width:80px;text-align:center;}
+
+/* HISTORY */
+.hist-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.hist-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.hist-mo{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.04em;}
+.hist-total{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--accent);}
+.hist-meta{font-size:12px;color:var(--text2);}
+
+/* SWATCHES / THEME */
+.swatches{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;}
+.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+.swatch.sel{border-color:#fff;transform:scale(1.18);}
+.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px;}
+.bg-opt{padding:9px 6px;border-radius:var(--rsm);cursor:pointer;border:2px solid transparent;text-align:center;font-size:11px;font-weight:700;transition:all .15s;}
+.bg-opt.sel{border-color:var(--accent);}
+.hex-row{display:flex;gap:8px;align-items:center;}
+.color-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;}
+
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 18px;font-size:14px;font-weight:500;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;}
+#toast.on{opacity:1;}
+
+@media(max-width:460px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .stats .stat:last-child{grid-column:span 2;}
+  .dep-inputs{flex-direction:column;}
+  .dep-inputs .input-field:first-child{width:100%;}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="confirm-modal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-title" id="conf-title">Confirm</div>
+    <p id="conf-msg" style="color:var(--text2);font-size:15px;margin-bottom:18px;"></p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="conf-cancel">Cancel</button>
+      <button class="btn btn-danger" id="conf-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="phase-modal-wrap" class="hidden">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-title" id="pm-title">Advance Phase</div>
+    <div id="pm-body" style="color:var(--text2);font-size:15px;line-height:1.6;margin-bottom:18px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePhaseModal()">Not Yet</button>
+      <button class="btn btn-accent" id="pm-confirm-btn">Advance →</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-name bebas" id="app-title">Budget</div>
+    <div style="flex:1"></div>
+    <div class="top-split">
+      <div class="top-split-track">
+        <div class="top-split-b" id="ts-bills"></div>
+        <div class="top-split-w"></div>
+      </div>
+      <div class="top-split-lbls">
+        <span id="ts-b-lbl" style="color:var(--yellow)">B</span>
+        <span id="ts-w-lbl" style="color:var(--accent)">W</span>
+      </div>
+    </div>
+    <div class="icon-btn" onclick="openHistory()" title="History">📅</div>
+    <div class="icon-btn" onclick="openSettings()" title="Settings">⚙️</div>
+  </div>
+
+  <div class="content">
+
+    <div id="phase-banner" class="phase-banner phase-1">
+      <div class="phase-badge" id="pb-badge">PHASE 1</div>
+      <div class="phase-desc" id="pb-desc"></div>
+      <div class="phase-action"><button class="btn btn-ghost btn-xs" id="pb-btn" onclick="openPhaseModal()">Advance</button></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">Total Received</div><div class="stat-val" id="s-total">$0</div><div class="stat-sub" id="s-payments">0 payments</div></div>
+      <div class="stat"><div class="stat-lbl">Bills Covered</div><div class="stat-val" id="s-covered">0%</div><div class="stat-sub" id="s-covered-sub">$0 of $0</div></div>
+      <div class="stat"><div class="stat-lbl">Emergency Fund</div><div class="stat-val" id="s-efund">$0</div><div class="stat-sub" id="s-efund-sub">of $2,500</div></div>
+    </div>
+
+    <div class="dep-card">
+      <div class="dep-card-title bebas">💰 Log a Payment</div>
+      <div class="dep-inputs">
+        <input class="input-field" id="dep-amt" type="number" placeholder="Amount" min="0.01" step="0.01">
+        <input class="input-field" id="dep-src" placeholder="Source (e.g. Client, Zelle, Direct)">
+      </div>
+      <div class="split-preview hidden" id="dep-preview">
+        <div class="sp-title">Where this money goes</div>
+        <div id="dep-preview-rows"></div>
+      </div>
+      <div class="dep-btns">
+        <button class="btn btn-accent" style="flex:1" onclick="addDeposit()">Log Payment</button>
+        <button class="btn btn-ghost btn-sm" onclick="undoDeposit()">↩ Undo</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on" id="tab-bills" onclick="switchTab('bills')"><span class="ti">📋</span>Bills</div>
+      <div class="tab" id="tab-buckets" onclick="switchTab('buckets')"><span class="ti">🪣</span>Buckets</div>
+      <div class="tab" id="tab-debt" onclick="switchTab('debt')"><span class="ti">💸</span>Debt</div>
+      <div class="tab" id="tab-log" onclick="switchTab('log')"><span class="ti">📜</span>Log</div>
+    </div>
+
+    <div id="pane-bills"></div>
+    <div id="pane-buckets" class="hidden"></div>
+    <div id="pane-debt" class="hidden"></div>
+    <div id="pane-log" class="hidden">
+      <div class="log-wrap">
+        <div class="log-hdr"><div class="log-hdr-title">Payment Log</div></div>
+        <div id="log-entries"></div>
+      </div>
+      <div class="log-actions">
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportReport()">⬇ Report</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyClip()">📋 Copy</button>
+        <button class="btn btn-ghost btn-sm" onclick="confirmDo('Archive &amp; Reset','Save current period to history and clear totals?',archivePeriod)">🗄 Archive</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDo('Reset ALL','Delete everything permanently? Cannot be undone.',resetAll)">⚠ Reset All</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings-panel" class="hidden">
+  <div class="panel-topbar">
+    <div class="icon-btn" onclick="closeSettings()">✕</div>
+    <div class="panel-title">Settings</div>
+  </div>
+  <div class="panel-content">
+    <div class="s-section">
+      <div class="s-section-title">App Name</div>
+      <div style="display:flex;gap:8px;">
+        <input class="input-field" id="s-name" maxlength="30" style="flex:1">
+        <button class="btn btn-accent btn-sm" onclick="saveAppName()">Save</button>
+      </div>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">Bills / Wealth Split</div>
+      <div class="split-track-row" id="s-split-track">
+        <div class="split-bills-seg" id="s-seg-b">BILLS 53%</div>
+        <div class="split-wealth-seg" id="s-seg-w">WEALTH 47%</div>
+      </div>
+      <div class="split-pct-inputs">
+        <input class="input-field" id="s-bills-pct" type="number" min="0" max="100">
+        <span style="color:var(--text3);font-size:13px;">% bills /</span>
+        <input class="input-field" id="s-wealth-pct" type="number" min="0" max="100">
+        <span style="color:var(--text3);font-size:13px;">% wealth</span>
+      </div>
+      <button class="btn btn-accent btn-sm" style="margin-top:10px" onclick="saveSplit()">Save Split</button>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">Theme</div>
+      <div class="ob-field" style="margin-bottom:14px;">
+        <label class="field-label">Accent Color</label>
+        <div class="swatches" id="s-swatches"></div>
+        <div class="hex-row"><div class="color-dot" id="s-dot"></div><input class="input-field" id="s-hex" placeholder="#00e5a0" maxlength="7" style="flex:1"></div>
+      </div>
+      <div class="ob-field" style="margin-bottom:14px;">
+        <label class="field-label">Background</label>
+        <div class="bg-grid" id="s-bgs"></div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="saveTheme()">Apply Theme</button>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">Bill Groups &amp; Bills</div>
+      <div id="s-groups"></div>
+      <button class="add-line-btn" onclick="sAddGroup()">+ Add Group</button>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">Wealth Buckets</div>
+      <div id="s-bucket-info" style="background:var(--bg3);border-radius:var(--rsm);padding:9px 13px;font-size:13px;color:var(--text2);margin-bottom:10px;"></div>
+      <div id="s-buckets"></div>
+      <button class="add-line-btn" onclick="sAddBucket()">+ Add Bucket</button>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">Debt Paydown Order</div>
+      <div id="s-debt-list"></div>
+      <button class="add-line-btn" onclick="sAddDebt()">+ Add Debt Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="history-panel" class="hidden">
+  <div class="panel-topbar">
+    <div class="icon-btn" onclick="closeHistory()">✕</div>
+    <div class="panel-title">History</div>
+  </div>
+  <div class="panel-content">
+    <div id="hist-banner" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;"></div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<script>
+/* ── KEYS ── */
+const K={done:'bgt_done',name:'bgt_name',theme:'bgt_theme',split:'bgt_split',
+  groups:'bgt_groups',buckets:'bgt_buckets',deposits:'bgt_deposits',
+  balances:'bgt_balances',history:'bgt_history',phase:'bgt_phase',
+  debts:'bgt_debts',debtBalances:'bgt_debt_bal'};
+
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ── THEME ── */
+const SWATCHES=['#00e5a0','#00d4ff','#ff6b35','#ff4466','#a259ff','#ffcc00','#00ff88','#ff85c0'];
+const BGS=[
+  {id:'dark1',bg:'#0a0a0f',bg2:'#111118',bg3:'#1a1a24',bg4:'#22222f',lbl:'Deep Dark'},
+  {id:'dark2',bg:'#080c12',bg2:'#0f1520',bg3:'#172030',bg4:'#1f2c40',lbl:'Midnight'},
+  {id:'dark3',bg:'#0f0a0a',bg2:'#1a1010',bg3:'#221818',bg4:'#2c2020',lbl:'Dark Wine'},
+  {id:'light1',bg:'#f4f4f8',bg2:'#ffffff',bg3:'#e8e8f0',bg4:'#d8d8e8',lbl:'Light'},
+  {id:'light2',bg:'#f0f4f0',bg2:'#ffffff',bg3:'#e4ece4',bg4:'#d0dcd0',lbl:'Sage'},
+  {id:'light3',bg:'#fff8f0',bg2:'#ffffff',bg3:'#f0e8e0',bg4:'#e0d0c4',lbl:'Warm'},
+];
+function getBG(id){return BGS.find(b=>b.id===id)||BGS[0];}
+function applyTheme(t){
+  const bg=getBG(t.bg),acc=t.accent,r=document.documentElement;
+  r.style.setProperty('--accent',acc);
+  r.style.setProperty('--accent-dim',rgba(acc,.13));
+  r.style.setProperty('--accent-glow',rgba(acc,.35));
+  r.style.setProperty('--bg',bg.bg);r.style.setProperty('--bg2',bg.bg2);
+  r.style.setProperty('--bg3',bg.bg3);r.style.setProperty('--bg4',bg.bg4);
+  const lt=bg.id.startsWith('light');
+  r.style.setProperty('--text',lt?'#1a1a2e':'#f0f0f8');
+  r.style.setProperty('--text2',lt?'#555566':'#8888aa');
+  r.style.setProperty('--text3',lt?'#9999aa':'#55556a');
+  r.style.setProperty('--border',lt?'rgba(0,0,0,.1)':'rgba(255,255,255,.07)');
+}
+function rgba(hex,a){
+  hex=hex.replace('#','');
+  if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  if(isNaN(r)||isNaN(g)||isNaN(b))return`rgba(0,229,160,${a})`;
+  return`rgba(${r},${g},${b},${a})`;
+}
+function validHex(h){return/^#[0-9a-fA-F]{6}$/.test(h);}
+
+/* ── ACCOUNT CONFIG ── */
+const ACCOUNTS={
+  'sofi-c':{label:'SoFi Checking',cls:'tag-sofi-c',icon:'🏦'},
+  'sofi-s':{label:'SoFi Savings',cls:'tag-sofi-s',icon:'🏦'},
+  'chime-c':{label:'Chime Checking',cls:'tag-chime-c',icon:'💳'},
+  'chime-s':{label:'Chime Savings',cls:'tag-chime-s',icon:'🏦'},
+};
+
+/* ── PHASE CONFIG ── */
+const PHASES={
+  1:{label:'PHASE 1',cls:'phase-1',
+     desc:'Building emergency fund. Bills first (SoFi Checking) → overflow: 12% SoFi Savings · 24% Chime Savings · 11% Chime Checking.',
+     split:{bills:53,ef:12,debt:24,spend:11,wealth:0},
+     next:'Emergency fund hits $2,500'},
+  2:{label:'PHASE 2',cls:'phase-2',
+     desc:'Emergency fund done. Bills first (SoFi Checking) → overflow: 30% Chime Savings (debt) · 6% Chime Savings (wealth) · 11% Chime Checking.',
+     split:{bills:53,ef:0,debt:30,spend:11,wealth:6},
+     next:'All debt cleared'},
+  3:{label:'PHASE 3',cls:'phase-3',
+     desc:'Debt free. Bills first (SoFi Checking) → overflow: 25% Chime Savings (wealth) · 10% investments · 12% Chime Checking (spending).',
+     split:{bills:53,ef:0,debt:0,spend:12,wealth:35},
+     next:'You made it — keep building'},
+};
+
+/* ── DEFAULT DATA ── */
+const DEFAULT_GROUPS=[{
+  id:'g1',name:'Housing & Living',
+  bills:[
+    {id:'b-rent',name:'Rent',amount:900},
+    {id:'b-grocery',name:'Grocery',amount:400},
+    {id:'b-gas',name:'Gas',amount:175},
+    {id:'b-comed',name:'ComEd',amount:30},
+    {id:'b-pgas',name:'Peoples Gas',amount:50},
+  ]
+},{
+  id:'g2',name:'Personal & Subscriptions',
+  bills:[
+    {id:'b-phone',name:'Phone',amount:95},
+    {id:'b-internet',name:'Internet',amount:35},
+    {id:'b-gym',name:'Gym',amount:80},
+    {id:'b-claude',name:'Claude',amount:20},
+    {id:'b-self',name:'Self (credit builder)',amount:25},
+    {id:'b-apple',name:'Apple',amount:9.99},
+    {id:'b-google',name:'Google',amount:2.99},
+  ]
+},{
+  id:'g3',name:'Buffer',
+  bills:[{id:'b-buffer',name:'Random Fees Buffer',amount:150}]
+}];
+
+const DEFAULT_BUCKETS=[
+  {id:'bkt-ef',name:'Emergency Fund',pct:12,account:'sofi-s',goal:2500,isEF:true},
+  {id:'bkt-debt',name:'Debt Paydown',pct:24,account:'chime-s',isDebt:true},
+  {id:'bkt-spend',name:'Personal Spending',pct:11,account:'chime-c'},
+];
+
+const DEFAULT_DEBTS=[
+  {id:'d1',name:'Best Buy',balance:591.44,paid:0},
+  {id:'d2',name:'Discover',balance:1285.47,paid:0},
+  {id:'d3',name:'Kennesaw State',balance:1091.95,paid:0},
+  {id:'d4',name:'Amex Business Plus',balance:2471.37,paid:0},
+  {id:'d5',name:'Amex Green Rewards',balance:3951.07,paid:0},
+  {id:'d6',name:'Capital One',balance:4202.26,paid:0},
+  {id:'d7',name:'Chase Credit Card',balance:4206.18,paid:0},
+  {id:'d8',name:'Navy Federal',balance:4955.49,paid:0},
+  {id:'d9',name:'Amex Business Cash',balance:11077.63,paid:0},
+  {id:'d10',name:'Ashley Furniture (0%)',balance:3111.63,paid:0},
+];
+
+/* ── STATE ── */
+let S={
+  name:'My Budget',
+  theme:{accent:'#00e5a0',bg:'dark1'},
+  split:{bills:53,wealth:47},
+  phase:1,
+  groups:DEFAULT_GROUPS,
+  buckets:DEFAULT_BUCKETS,
+  debts:DEFAULT_DEBTS,
+  deposits:[],
+  balances:{},
+  debtBalances:{},
+};
+
+function saveAll(){
+  sv(K.name,S.name);sv(K.theme,S.theme);sv(K.split,S.split);sv(K.phase,S.phase);
+  sv(K.groups,S.groups);sv(K.buckets,S.buckets);sv(K.debts,S.debts);
+  sv(K.deposits,S.deposits);sv(K.balances,S.balances);sv(K.debtBalances,S.debtBalances);
+}
+
+/* ── INIT ── */
+function init(){
+  if(ld(K.done,false)){
+    S.name=ld(K.name,'My Budget');
+    S.theme=ld(K.theme,{accent:'#00e5a0',bg:'dark1'});
+    S.split=ld(K.split,{bills:53,wealth:47});
+    S.phase=ld(K.phase,1);
+    S.groups=ld(K.groups,DEFAULT_GROUPS);
+    S.buckets=ld(K.buckets,DEFAULT_BUCKETS);
+    S.debts=ld(K.debts,DEFAULT_DEBTS);
+    S.deposits=ld(K.deposits,[]);
+    S.balances=ld(K.balances,{});
+    S.debtBalances=ld(K.debtBalances,{});
+  } else {
+    sv(K.done,true);saveAll();
+  }
+  applyTheme(S.theme);
+  document.getElementById('app').classList.add('on');
+  renderAll();
+}
+
+/* ── PHASE LOGIC ── */
+function currentPhaseSplit(){
+  const p=PHASES[S.phase].split;
+  return p;
+}
+
+function getPhaseBuckets(){
+  // Returns effective bucket list for current phase
+  const p=currentPhaseSplit();
+  const base=S.buckets.map(b=>({...b}));
+  // Override pcts based on phase
+  base.forEach(b=>{
+    if(b.isEF) b.activePct=p.ef;
+    else if(b.isDebt) b.activePct=p.debt;
+    else if(b.isWealth) b.activePct=p.wealth;
+    else b.activePct=p.spend;
+  });
+  // Phase 2/3: add wealth bucket (Chime Savings) if not exists
+  if(S.phase>=2){
+    const hasWealth=base.find(b=>b.isWealth);
+    if(!hasWealth&&p.wealth>0){
+      base.push({id:'bkt-wealth',name:'Wealth Building',pct:p.wealth,activePct:p.wealth,account:'chime-s',isWealth:true});
+    }else if(hasWealth){
+      hasWealth.activePct=p.wealth;
+    }
+  }
+  return base.filter(b=>b.activePct>0);
+}
+
+/* ── MATH ── */
+function totalBillsTarget(){
+  return S.groups.reduce((s,g)=>s+g.bills.reduce((ss,b)=>ss+parseFloat(b.amount||0),0),0);
+}
+
+function computeSplits(amount){
+  const splits={bills:{},buckets:{},billsUsed:0,overflow:0};
+
+  // Step 1: figure out how much each bill still needs to reach its target
+  const allBills=[];
+  let totalStillNeeds=0;
+  S.groups.forEach(g=>g.bills.forEach(b=>{
+    const target=parseFloat(b.amount||0);
+    const already=S.balances[b.id]||0;
+    const stillNeeds=Math.max(0,target-already);
+    allBills.push({id:b.id,target,already,stillNeeds});
+    totalStillNeeds+=stillNeeds;
+  }));
+
+  // Bills only get as much as they actually need — no over-filling
+  const billsAmt=parseFloat(Math.min(amount,totalStillNeeds).toFixed(2));
+  splits.billsUsed=billsAmt;
+
+  // Distribute bills amount proportionally by remaining need
+  allBills.forEach(b=>{
+    const share=totalStillNeeds>0?b.stillNeeds/totalStillNeeds:0;
+    splits.bills[b.id]=parseFloat((billsAmt*share).toFixed(2));
+  });
+
+  // Step 2: everything left after bills are satisfied goes to buckets
+  const overflow=parseFloat((amount-billsAmt).toFixed(2));
+  splits.overflow=overflow;
+  const pBuckets=getPhaseBuckets();
+  const totalPct=pBuckets.reduce((s,b)=>s+b.activePct,0);
+  pBuckets.forEach(b=>{
+    const share=totalPct>0?b.activePct/totalPct:0;
+    splits.buckets[b.id]=parseFloat((overflow*share).toFixed(2));
+  });
+
+  return splits;
+}
+
+/* ── DEPOSIT ── */
+function addDeposit(){
+  const amt=parseFloat(document.getElementById('dep-amt').value);
+  if(!amt||amt<=0){toast('Enter a valid amount');return;}
+  const src=document.getElementById('dep-src').value.trim()||'Payment';
+  const splits=computeSplits(amt);
+  const dep={id:uid(),date:new Date().toISOString(),amount:amt,source:src,splits,phase:S.phase};
+  S.deposits.push(dep);
+  Object.entries(splits.bills).forEach(([id,v])=>{S.balances[id]=(S.balances[id]||0)+v;});
+  Object.entries(splits.buckets).forEach(([id,v])=>{S.balances[id]=(S.balances[id]||0)+v;});
+  // Apply debt bucket to current debt target
+  const debtBkt=getPhaseBuckets().find(b=>b.isDebt);
+  if(debtBkt&&splits.buckets[debtBkt.id]){
+    const cur=currentDebt();
+    if(cur){S.debtBalances[cur.id]=(S.debtBalances[cur.id]||0)+splits.buckets[debtBkt.id];}
+  }
+  saveAll();
+  document.getElementById('dep-amt').value='';
+  document.getElementById('dep-src').value='';
+  document.getElementById('dep-preview').classList.add('hidden');
+  renderAll();
+  checkPhasePrompt();
+  toast('Payment logged ✓');
+}
+
+function undoDeposit(){
+  if(!S.deposits.length){toast('Nothing to undo');return;}
+  const dep=S.deposits.pop();
+  Object.entries(dep.splits.bills||{}).forEach(([id,v])=>{S.balances[id]=Math.max(0,(S.balances[id]||0)-v);});
+  Object.entries(dep.splits.buckets||{}).forEach(([id,v])=>{S.balances[id]=Math.max(0,(S.balances[id]||0)-v);});
+  saveAll();renderAll();toast('Undone');
+}
+
+function currentDebt(){
+  return S.debts.find(d=>(S.debtBalances[d.id]||0)<d.balance);
+}
+
+function checkPhasePrompt(){
+  if(S.phase===1){
+    const ef=S.buckets.find(b=>b.isEF);
+    if(ef&&(S.balances[ef.id]||0)>=2500) openPhaseModal();
+  }
+  if(S.phase===2){
+    const remaining=S.debts.reduce((s,d)=>s+Math.max(0,d.balance-(S.debtBalances[d.id]||0)),0);
+    if(remaining<=0) openPhaseModal();
+  }
+}
+
+/* ── PHASE MODAL ── */
+function openPhaseModal(){
+  const next=S.phase+1;
+  if(!PHASES[next])return;
+  const np=PHASES[next];
+  document.getElementById('pm-title').textContent='Ready for '+np.label+'?';
+  if(S.phase===1){
+    document.getElementById('pm-body').innerHTML=`Your emergency fund has hit <strong style="color:var(--green)">$2,500</strong>. Time to shift gears.<br><br>
+    <strong>New split after bills:</strong><br>
+    30% → Chime Savings (debt) · 6% → Chime Savings (wealth) · 11% → Chime Checking (spending)<br><br>
+    Debt paydown jumps from 24% → 30%. Chime Savings now splits between debt and wealth building simultaneously.`;
+  } else {
+    document.getElementById('pm-body').innerHTML=`All debt cleared. This is where it gets good.<br><br>
+    <strong>New split after bills:</strong><br>
+    25% → Chime Savings (wealth) · 10% → Chime Savings (investments) · 12% → Chime Checking (spending)<br><br>
+    Every payment now builds serious long-term wealth.`;
+  }
+  document.getElementById('pm-confirm-btn').onclick=()=>advancePhase();
+  document.getElementById('phase-modal-wrap').classList.remove('hidden');
+}
+function closePhaseModal(){document.getElementById('phase-modal-wrap').classList.add('hidden');}
+function advancePhase(){
+  if(S.phase<3){
+    S.phase++;
+    // Update bucket pcts to match new phase
+    const p=PHASES[S.phase].split;
+    S.buckets.forEach(b=>{
+      if(b.isEF)b.pct=p.ef;
+      else if(b.isDebt)b.pct=p.debt;
+      else b.pct=p.spend;
+    });
+    // Add wealth bucket for phase 2
+    if(S.phase===2&&!S.buckets.find(b=>b.isWealth)){
+      S.buckets.push({id:'bkt-wealth',name:'Wealth Building',pct:6,account:'chime-s',isWealth:true});
+    }
+    if(S.phase===3){
+      S.buckets=S.buckets.filter(b=>!b.isDebt&&!b.isEF);
+      if(!S.buckets.find(b=>b.isWealth)){
+        S.buckets.push({id:'bkt-wealth',name:'Wealth Building',pct:25,account:'chime-s',isWealth:true});
+      } else {
+        S.buckets.find(b=>b.isWealth).pct=25;
+      }
+      S.buckets.push({id:'bkt-invest',name:'Investments',pct:10,account:'chime-s'});
+      const spendBkt=S.buckets.find(b=>!b.isWealth&&!b.isDebt&&!b.isEF&&b.account==='chime-c');
+      if(spendBkt)spendBkt.pct=12;
+    }
+    saveAll();renderAll();
+  }
+  closePhaseModal();
+  toast('Phase advanced ✓');
+}
+
+/* ── LIVE SPLIT PREVIEW ── */
+document.getElementById('dep-amt').addEventListener('input',function(){
+  const amt=parseFloat(this.value);
+  const preview=document.getElementById('dep-preview');
+  const rows=document.getElementById('dep-preview-rows');
+  if(!amt||amt<=0){preview.classList.add('hidden');return;}
+  preview.classList.remove('hidden');
+  rows.innerHTML='';
+  const splits=computeSplits(amt);
+  const p=currentPhaseSplit();
+
+  // Bills section — smart fill: show what each bill still needs
+  const allBillsNeeds=[];
+  let totalNeeds=0;
+  S.groups.forEach(g=>g.bills.forEach(b=>{
+    const target=parseFloat(b.amount||0);
+    const already=S.balances[b.id]||0;
+    const stillNeeds=Math.max(0,target-already);
+    allBillsNeeds.push({name:b.name,target,already,stillNeeds,gets:splits.bills[b.id]||0});
+    totalNeeds+=stillNeeds;
+  }));
+  const allBillsFunded=totalNeeds<=0;
+  const bSec=document.createElement('div');bSec.className='sp-bucket';
+  const billsHeader=allBillsFunded
+    ?`<span class="sp-bucket-name" style="color:var(--green)">Bills ✓ All Funded</span><span class="sp-bucket-total" style="color:var(--green)">$0 needed</span>`
+    :`<span class="sp-bucket-name" style="color:var(--yellow)">Bills</span><span class="sp-bucket-total" style="color:var(--yellow)">$${fmt(splits.billsUsed)} → SoFi Checking</span>`;
+  bSec.innerHTML=`<div class="sp-bucket-hdr">${billsHeader}</div>
+    <span class="sp-account-tag tag-sofi-c">🏦 SoFi Checking</span>`;
+  if(!allBillsFunded){
+    allBillsNeeds.filter(b=>b.gets>0).forEach(b=>{
+      const r=document.createElement('div');r.className='sp-row';
+      r.innerHTML=`<span class="sp-name">${esc(b.name)} <span style="color:var(--text3);font-size:11px;">($${fmt(b.already)} funded)</span></span><span class="sp-amt">+$${fmt(b.gets)}</span>`;
+      bSec.appendChild(r);
+    });
+    if(totalNeeds>amt){
+      const note=document.createElement('div');note.style.cssText='font-size:11px;color:var(--text3);margin-top:6px;padding:6px 8px;background:var(--bg4);border-radius:5px;';
+      note.textContent=`$${fmt(totalNeeds-amt)} still needed after this payment to fully cover bills.`;
+      bSec.appendChild(note);
+    }
+  }
+  rows.appendChild(bSec);
+
+  // Overflow to buckets
+  if(splits.overflow>0){
+    const overflowNote=document.createElement('div');
+    overflowNote.style.cssText='font-size:12px;color:var(--text2);padding:7px 0 4px 0;font-weight:600;';
+    overflowNote.textContent=`Bills covered — $${fmt(splits.overflow)} overflow splits to buckets:`;
+    rows.appendChild(overflowNote);
+    const pBuckets=getPhaseBuckets();
+    pBuckets.forEach(b=>{
+      const amt2=splits.buckets[b.id]||0;
+      if(amt2<=0)return;
+      const acct=ACCOUNTS[b.account]||{label:b.account,cls:'',icon:'💰'};
+      const sec=document.createElement('div');sec.className='sp-bucket';
+      sec.innerHTML=`<div class="sp-bucket-hdr"><span class="sp-bucket-name">${esc(b.name)}</span><span class="sp-bucket-total">$${fmt(amt2)}</span></div>
+        <span class="sp-account-tag ${acct.cls}">${acct.icon} ${acct.label}</span>`;
+      rows.appendChild(sec);
+    });
+  } else if(!allBillsFunded){
+    const note=document.createElement('div');
+    note.style.cssText='font-size:12px;color:var(--text3);padding:7px 0 4px 0;';
+    note.textContent='Entire payment goes to bills — no overflow to buckets this payment.';
+    rows.appendChild(note);
+  }
+
+  const divEl=document.createElement('div');divEl.className='sp-divider';rows.appendChild(divEl);
+  const grand=document.createElement('div');grand.className='sp-grand';
+  grand.innerHTML=`<span class="sp-grand-lbl">TOTAL</span><span class="sp-grand-val">$${fmt(amt)}</span>`;
+  rows.appendChild(grand);
+});
+
+/* ── RENDER ALL ── */
+function renderAll(){
+  renderTopBar();renderPhaseBanner();renderStats();renderBills();renderBuckets();renderDebt();renderLog();
+}
+
+function renderTopBar(){
+  document.getElementById('app-title').textContent=S.name;
+  // Show how much of bills target is currently funded as the "bills" bar
+  const bt=totalBillsTarget();
+  const funded=S.groups.reduce((s,g)=>s+g.bills.reduce((ss,b)=>ss+(S.balances[b.id]||0),0),0);
+  const billsPct=bt>0?Math.min(100,(funded/bt)*100):0;
+  document.getElementById('ts-bills').style.width=billsPct.toFixed(0)+'%';
+  document.getElementById('ts-b-lbl').textContent=`Bills ${billsPct.toFixed(0)}%`;
+  document.getElementById('ts-w-lbl').textContent='Smart Fill';
+}
+
+function renderPhaseBanner(){
+  const ph=PHASES[S.phase];
+  const banner=document.getElementById('phase-banner');
+  banner.className='phase-banner '+ph.cls;
+  document.getElementById('pb-badge').textContent=ph.label;
+  document.getElementById('pb-desc').textContent=ph.desc;
+  const btn=document.getElementById('pb-btn');
+  if(S.phase===3){btn.style.display='none';}
+  else{btn.style.display='';btn.textContent='Advance →';}
+}
+
+function renderStats(){
+  const total=S.deposits.reduce((s,d)=>s+d.amount,0);
+  document.getElementById('s-total').textContent='$'+fmt(total);
+  document.getElementById('s-payments').textContent=S.deposits.length+' payment'+(S.deposits.length!==1?'s':'');
+  const bt=totalBillsTarget();
+  const funded=S.groups.reduce((s,g)=>s+g.bills.reduce((ss,b)=>ss+(S.balances[b.id]||0),0),0);
+  const pct=bt>0?Math.min(100,(funded/bt)*100):0;
+  document.getElementById('s-covered').textContent=pct.toFixed(0)+'%';
+  document.getElementById('s-covered-sub').textContent='$'+fmt(funded)+' of $'+fmt(bt);
+  const ef=S.buckets.find(b=>b.isEF);
+  const efBal=ef?(S.balances[ef.id]||0):0;
+  document.getElementById('s-efund').textContent='$'+fmt(efBal);
+  const efGoal=2500;
+  const efPct=Math.min(100,(efBal/efGoal)*100);
+  document.getElementById('s-efund-sub').textContent=efPct>=100?'✓ FUNDED':'$'+fmt(Math.max(0,efGoal-efBal))+' to go';
+}
+
+function renderBills(){
+  const c=document.getElementById('pane-bills');c.innerHTML='';
+  if(!S.groups.length){c.innerHTML='<div class="empty-state">No bill groups. Add in Settings.</div>';return;}
+  const bt=totalBillsTarget();
+  S.groups.forEach(g=>{
+    const blk=document.createElement('div');blk.className='group-block';
+    blk.innerHTML=`<div class="group-lbl">${esc(g.name)}<span class="group-lbl-tag tag-sofi-c">SoFi Checking</span></div>`;
+    g.bills.forEach(b=>{
+      const bal=S.balances[b.id]||0;
+      const target=parseFloat(b.amount)||0;
+      const rawPct=target>0?(bal/target)*100:0;
+      const isFunded=rawPct>=100;
+      const isOver=rawPct>100;
+      const isNear=rawPct>=75&&!isFunded;
+      const overage=Math.max(0,bal-target);
+      const shareOfPayment=bt>0?(target/bt)*(currentPhaseSplit().bills/100)*100:0;
+      const overPct=target>0?Math.min(100,(overage/target)*50):0;
+      const cardCls='cat-card'+(isOver?' overfunded':(isFunded?' funded':''));
+      const balCls='cat-bal'+(isOver?' overfunded':(isFunded?' funded':''));
+      const progCls='prog-fill'+(isFunded?' funded':(isNear?' near':''));
+      let statusHtml='';
+      if(isOver)statusHtml=`<div class="cat-status overfunded">+$${fmt(overage)} OVER TARGET</div>`;
+      else if(isFunded)statusHtml=`<div class="cat-status funded">✓ FUNDED</div>`;
+      const overBar=isOver?`<div class="prog-over"><div class="prog-over-fill" style="width:${overPct.toFixed(1)}%"></div></div>`:'';
+      const card=document.createElement('div');card.className=cardCls;
+      card.innerHTML=`<div class="cat-top">
+        <div class="cat-left"><div class="cat-name">${esc(b.name)}</div><div class="cat-sub">${shareOfPayment.toFixed(1)}% of every payment</div>${statusHtml}</div>
+        <div class="cat-right"><div class="${balCls}">$${fmt(bal)}</div><div class="cat-of">target $${fmt(target)}</div></div>
+      </div>
+      <div class="prog"><div class="${progCls}" style="width:${Math.min(100,rawPct).toFixed(1)}%"></div></div>${overBar}`;
+      blk.appendChild(card);
+    });
+    c.appendChild(blk);
+  });
+}
+
+function renderBuckets(){
+  const c=document.getElementById('pane-buckets');c.innerHTML='';
+  const pBuckets=getPhaseBuckets();
+  if(!pBuckets.length){c.innerHTML='<div class="empty-state">No active buckets this phase.</div>';return;}
+  const p=currentPhaseSplit();
+  const totalPct=pBuckets.reduce((s,b)=>s+b.activePct,0);
+  pBuckets.forEach(b=>{
+    const bal=S.balances[b.id]||0;
+    const acct=ACCOUNTS[b.account]||{label:b.account,cls:'',icon:'💰'};
+    const effectivePct=totalPct>0?(b.activePct/totalPct)*(100-p.bills):0;
+    const card=document.createElement('div');card.className='bucket-card';
+    let goalHtml='';
+    if(b.isEF){
+      const pct=Math.min(100,(bal/2500)*100);
+      const cls=pct>=100?'bucket-goal reached':'bucket-goal';
+      goalHtml=`<div class="${cls}">${pct>=100?'✓ GOAL REACHED':'$'+fmt(Math.max(0,2500-bal))+' to $2,500'}</div>
+        <div class="prog" style="margin-top:8px"><div class="prog-fill${pct>=100?' funded':''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+    } else if(b.isDebt){
+      const cur=currentDebt();
+      const funded=cur?(S.debtBalances[cur.id]||0):0;
+      const target=cur?cur.balance:0;
+      const pct=target>0?Math.min(100,(funded/target)*100):100;
+      goalHtml=`<div class="bucket-goal">Current target: ${cur?esc(cur.name):'All clear!'} ${cur?'$'+fmt(Math.max(0,cur.balance-funded))+' remaining':''}</div>
+        <div class="prog" style="margin-top:8px"><div class="prog-fill${pct>=100?' funded':''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+    }
+    card.innerHTML=`<div class="bucket-top">
+      <div class="bucket-left">
+        <div class="bucket-name">${esc(b.name)}</div>
+        <span class="bucket-account ${acct.cls}">${acct.icon} ${acct.label}</span>
+        <div class="bucket-pct">${effectivePct.toFixed(1)}% of every payment · ${b.activePct}% of wealth slice</div>
+      </div>
+      <div class="bucket-right"><div class="bucket-bal">$${fmt(bal)}</div></div>
+    </div>${goalHtml}`;
+    c.appendChild(card);
+  });
+}
+
+function renderDebt(){
+  const c=document.getElementById('pane-debt');c.innerHTML='';
+  const totalDebt=S.debts.reduce((s,d)=>s+d.balance,0);
+  const totalPaid=S.debts.reduce((s,d)=>s+Math.min(d.balance,S.debtBalances[d.id]||0),0);
+  const remaining=totalDebt-totalPaid;
+  const debtBal=S.balances['bkt-debt']||0;
+
+  // Summary card
+  const sum=document.createElement('div');sum.className='debt-tracker';
+  sum.innerHTML=`<div class="debt-tracker-title bebas">Debt Attack Plan</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+      <div class="stat"><div class="stat-lbl">Total Debt</div><div class="stat-val" style="font-size:20px;color:var(--red)">$${fmt(totalDebt)}</div></div>
+      <div class="stat"><div class="stat-lbl">Paid Down</div><div class="stat-val" style="font-size:20px;color:var(--green)">$${fmt(totalPaid)}</div></div>
+      <div class="stat"><div class="stat-lbl">Remaining</div><div class="stat-val" style="font-size:20px;">$${fmt(remaining)}</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Chime Checking balance staged for debt: <strong style="color:var(--accent)">$${fmt(debtBal)}</strong></div>
+    <div class="prog"><div class="prog-fill" style="width:${totalDebt>0?(totalPaid/totalDebt*100).toFixed(1):0}%;background:var(--green)"></div></div>`;
+  c.appendChild(sum);
+
+  const list=document.createElement('div');list.className='debt-list';
+  const cur=currentDebt();
+  S.debts.forEach((d,i)=>{
+    const funded=S.debtBalances[d.id]||0;
+    const isDone=funded>=d.balance;
+    const isCur=cur&&cur.id===d.id;
+    const item=document.createElement('div');
+    item.className='debt-item'+(isDone?' done':(isCur?' current':''));
+    item.innerHTML=`<div class="debt-num">${i+1}</div>
+      <div class="debt-info">
+        <div class="debt-name">${esc(d.name)}</div>
+        <div class="debt-bal">$${fmt(d.balance)} ${isCur?'· <span style="color:var(--red)">CURRENT TARGET</span>':''}</div>
+      </div>
+      ${isDone?'<div class="debt-check">✓</div>':`<div class="debt-funded">$${fmt(funded)}<br><span style="font-size:11px;color:var(--text3)">funded</span></div>`}`;
+    list.appendChild(item);
+  });
+  c.appendChild(list);
+
+  // Tip
+  const tip=document.createElement('div');
+  tip.style.cssText='margin-top:14px;background:var(--bg3);border-radius:var(--rsm);padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.5;';
+  tip.innerHTML='💡 <strong style="color:var(--text)">Tip:</strong> When Chime Checking balance crosses a debt\'s remaining balance, pay it off then come back and mark it paid in Settings → Debt Paydown Order.';
+  c.appendChild(tip);
+}
+
+function renderLog(){
+  const c=document.getElementById('log-entries');
+  if(!S.deposits.length){c.innerHTML='<div class="log-empty">No payments logged yet.</div>';return;}
+  c.innerHTML='';
+  [...S.deposits].reverse().forEach(dep=>{
+    const div=document.createElement('div');div.className='log-entry';
+    const date=new Date(dep.date).toLocaleDateString('default',{month:'short',day:'numeric',year:'numeric'});
+    // Build account move summary
+    const moves={};
+    Object.entries(dep.splits.bills||{}).forEach(([,v])=>{moves['sofi-c']=(moves['sofi-c']||0)+v;});
+    Object.entries(dep.splits.buckets||{}).forEach(([id,v])=>{
+      const bkt=S.buckets.find(b=>b.id===id);
+      if(bkt){const key=bkt.account||'chime-c';moves[key]=(moves[key]||0)+v;}
+    });
+    const moveHtml=Object.entries(moves).map(([acct,val])=>{
+      const a=ACCOUNTS[acct]||{label:acct,cls:'',icon:'💰'};
+      return `<div class="log-move"><span class="log-move-acct ${a.cls}">${a.icon} ${a.label}</span><span class="log-move-amt">$${fmt(val)}</span></div>`;
+    }).join('');
+    div.innerHTML=`<div class="log-top"><div class="log-src">${esc(dep.source)}</div><div class="log-amt">+$${fmt(dep.amount)}</div></div>
+      <div class="log-date">${date} · Phase ${dep.phase||1}</div>
+      <div class="log-moves">${moveHtml}</div>`;
+    c.appendChild(div);
+  });
+}
+
+/* ── TABS ── */
+function switchTab(t){
+  ['bills','buckets','debt','log'].forEach(x=>{
+    document.getElementById('pane-'+x).classList.toggle('hidden',x!==t);
+    document.getElementById('tab-'+x).classList.toggle('on',x===t);
+  });
+}
+
+/* ── SETTINGS ── */
+function buildSwatches(cid,dotid,hexid,cur,cb){
+  const c=document.getElementById(cid);if(!c)return;c.innerHTML='';
+  SWATCHES.forEach(col=>{
+    const s=document.createElement('div');s.className='swatch'+(col===cur?' sel':'');s.style.background=col;
+    s.addEventListener('click',()=>{c.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');document.getElementById(hexid).value=col;document.getElementById(dotid).style.background=col;cb(col);});
+    c.appendChild(s);
+  });
+  const dot=document.getElementById(dotid);if(dot)dot.style.background=cur;
+  const hi=document.getElementById(hexid);
+  if(hi){hi.value=cur;hi.oninput=function(){const v=this.value.startsWith('#')?this.value:'#'+this.value;if(validHex(v)){dot.style.background=v;c.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));cb(v);}};}
+}
+function buildBGs(cid,cur,cb){
+  const c=document.getElementById(cid);if(!c)return;c.innerHTML='';
+  BGS.forEach(bg=>{
+    const d=document.createElement('div');d.className='bg-opt'+(bg.id===cur?' sel':'');d.style.background=bg.bg;d.style.color=bg.id.startsWith('light')?'#333':'#ccc';d.style.borderColor=bg.id===cur?'var(--accent)':bg.bg4;d.textContent=bg.lbl;
+    d.addEventListener('click',()=>{c.querySelectorAll('.bg-opt').forEach(x=>{x.classList.remove('sel');x.style.borderColor=getBG(x._id).bg4;});d.classList.add('sel');d.style.borderColor='var(--accent)';cb(bg.id);});
+    d._id=bg.id;c.appendChild(d);
+  });
+}
+
+function initSlider(tid,bsid,wsid,biid,wiid,cb){
+  const track=document.getElementById(tid);if(!track)return null;
+  const bSeg=document.getElementById(bsid),wSeg=document.getElementById(wsid);
+  const bInp=document.getElementById(biid),wInp=document.getElementById(wiid);
+  function setV(bp){
+    bp=Math.max(0,Math.min(100,Math.round(bp)));
+    const wp=100-bp;
+    bSeg.style.width=bp+'%';bSeg.textContent=bp>8?'BILLS '+bp+'%':'';
+    wSeg.textContent=wp>8?'WEALTH '+wp+'%':'';
+    bInp.value=bp;wInp.value=wp;cb(bp,wp);
+  }
+  let drag=false;
+  function fromPtr(e){const r=track.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;setV(Math.round(x/r.width*100));}
+  track.addEventListener('mousedown',e=>{drag=true;fromPtr(e);});
+  document.addEventListener('mousemove',e=>{if(drag)fromPtr(e);});
+  document.addEventListener('mouseup',()=>{drag=false;});
+  track.addEventListener('touchstart',e=>{drag=true;fromPtr(e);},{passive:true});
+  document.addEventListener('touchmove',e=>{if(drag)fromPtr(e);},{passive:true});
+  document.addEventListener('touchend',()=>{drag=false;});
+  bInp.addEventListener('input',function(){setV(parseInt(this.value)||0);});
+  wInp.addEventListener('input',function(){setV(100-(parseInt(this.value)||0));});
+  return setV;
+}
+
+let sSlider=null;
+function openSettings(){
+  document.getElementById('settings-panel').classList.remove('hidden');
+  document.getElementById('s-name').value=S.name;
+  sSlider=initSlider('s-split-track','s-seg-b','s-seg-w','s-bills-pct','s-wealth-pct',(bp,wp)=>{S.split={bills:bp,wealth:wp};});
+  if(sSlider)sSlider(S.split.bills);
+  buildSwatches('s-swatches','s-dot','s-hex',S.theme.accent,c=>{S.theme.accent=c;applyTheme(S.theme);});
+  buildBGs('s-bgs',S.theme.bg,id=>{S.theme.bg=id;applyTheme(S.theme);});
+  renderSGroups();renderSBuckets();renderSDebts();
+}
+function closeSettings(){document.getElementById('settings-panel').classList.add('hidden');renderAll();}
+function saveAppName(){const v=document.getElementById('s-name').value.trim();if(!v){toast('Enter a name');return;}S.name=v;saveAll();toast('Saved ✓');}
+function saveSplit(){saveAll();renderAll();toast('Split saved ✓');}
+function saveTheme(){saveAll();applyTheme(S.theme);toast('Theme applied ✓');}
+
+function renderSGroups(){
+  const c=document.getElementById('s-groups');c.innerHTML='';
+  S.groups.forEach((g,gi)=>{
+    const blk=document.createElement('div');blk.className='group-blk';
+    const hdr=document.createElement('div');hdr.className='group-blk-hdr';
+    const ni=document.createElement('input');ni.className='input-field';ni.value=g.name;ni.placeholder='Group name';
+    ni.addEventListener('input',function(){S.groups[gi].name=this.value;});
+    ni.addEventListener('change',()=>{saveAll();});
+    const db=document.createElement('button');db.className='del-btn';db.textContent='×';
+    db.addEventListener('click',()=>{S.groups.splice(gi,1);saveAll();renderSGroups();renderBills();});
+    hdr.appendChild(ni);hdr.appendChild(db);blk.appendChild(hdr);
+    const body=document.createElement('div');body.className='group-blk-body';
+    g.bills.forEach((b,bi)=>{
+      const row=document.createElement('div');row.className='s-row';
+      const nn=document.createElement('input');nn.className='input-field';nn.value=b.name;nn.placeholder='Bill name';
+      nn.addEventListener('input',function(){S.groups[gi].bills[bi].name=this.value;});
+      nn.addEventListener('change',()=>{saveAll();renderBills();});
+      const an=document.createElement('input');an.className='input-field';an.type='number';an.min='0';an.value=b.amount||'';an.placeholder='$';an.style.maxWidth='85px';
+      an.addEventListener('input',function(){S.groups[gi].bills[bi].amount=parseFloat(this.value)||0;});
+      an.addEventListener('change',()=>{saveAll();renderAll();});
+      const dbb=document.createElement('button');dbb.className='del-btn';dbb.textContent='×';
+      dbb.addEventListener('click',()=>{S.groups[gi].bills.splice(bi,1);saveAll();renderSGroups();renderBills();});
+      row.appendChild(nn);row.appendChild(an);row.appendChild(dbb);body.appendChild(row);
+    });
+    const ab=document.createElement('button');ab.className='add-line-btn';ab.textContent='+ Add Bill';
+    ab.addEventListener('click',()=>{S.groups[gi].bills.push({id:uid(),name:'',amount:0});saveAll();renderSGroups();});
+    body.appendChild(ab);blk.appendChild(body);c.appendChild(blk);
+  });
+}
+function sAddGroup(){S.groups.push({id:uid(),name:'New Group',bills:[]});saveAll();renderSGroups();}
+
+function renderSBuckets(){
+  const info=document.getElementById('s-bucket-info');
+  const tot=S.buckets.reduce((s,b)=>s+parseFloat(b.pct||0),0);
+  if(info)info.textContent=`Bucket % total: ${tot.toFixed(0)}% — auto-scaled proportionally to wealth slice.`;
+  const c=document.getElementById('s-buckets');c.innerHTML='';
+  S.buckets.forEach((b,i)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:9px;';
+    const ni=document.createElement('input');ni.className='input-field';ni.value=b.name;ni.placeholder='Bucket name';ni.style.flex='1';
+    ni.addEventListener('input',function(){S.buckets[i].name=this.value;});
+    ni.addEventListener('change',()=>{saveAll();renderBuckets();});
+    const pi=document.createElement('input');pi.className='input-field';pi.type='number';pi.min='0';pi.max='100';pi.value=b.pct||'';pi.placeholder='%';pi.style.maxWidth='65px';
+    pi.addEventListener('input',function(){S.buckets[i].pct=parseFloat(this.value)||0;});
+    pi.addEventListener('change',()=>{saveAll();renderBuckets();renderSBuckets();});
+    const db=document.createElement('button');db.className='del-btn';db.textContent='×';
+    db.addEventListener('click',()=>{S.buckets.splice(i,1);saveAll();renderSBuckets();renderBuckets();});
+    row.appendChild(ni);row.appendChild(pi);row.appendChild(db);c.appendChild(row);
+  });
+}
+function sAddBucket(){S.buckets.push({id:uid(),name:'',pct:0,account:'chime-c'});saveAll();renderSBuckets();}
+
+function renderSDebts(){
+  const c=document.getElementById('s-debt-list');c.innerHTML='';
+  S.debts.forEach((d,i)=>{
+    const funded=S.debtBalances[d.id]||0;
+    const isDone=funded>=d.balance;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:9px;padding:8px 10px;border-radius:var(--rsm);background:var(--bg3);border:1px solid var(--border);';
+    if(isDone)row.style.opacity='0.5';
+    const num=document.createElement('div');num.style.cssText='font-family:"Bebas Neue",sans-serif;font-size:15px;color:var(--text3);width:18px;flex-shrink:0;';num.textContent=i+1;
+    const ni=document.createElement('input');ni.className='input-field';ni.value=d.name;ni.placeholder='Account name';ni.style.flex='1';
+    ni.addEventListener('input',function(){S.debts[i].name=this.value;});
+    ni.addEventListener('change',()=>{saveAll();renderDebt();});
+    const ai=document.createElement('input');ai.className='input-field';ai.type='number';ai.min='0';ai.value=d.balance||'';ai.placeholder='Balance';ai.style.maxWidth='100px';
+    ai.addEventListener('input',function(){S.debts[i].balance=parseFloat(this.value)||0;});
+    ai.addEventListener('change',()=>{saveAll();renderDebt();});
+    // Mark paid toggle
+    const pb=document.createElement('button');pb.className='btn btn-xs '+(isDone?'btn-accent':'btn-ghost');pb.textContent=isDone?'✓ Paid':'Mark Paid';
+    pb.addEventListener('click',()=>{
+      if(!isDone){S.debtBalances[d.id]=d.balance;}
+      else{S.debtBalances[d.id]=0;}
+      saveAll();renderSDebts();renderDebt();renderBuckets();
+    });
+    const db=document.createElement('button');db.className='del-btn';db.textContent='×';
+    db.addEventListener('click',()=>{S.debts.splice(i,1);saveAll();renderSDebts();renderDebt();});
+    row.appendChild(num);row.appendChild(ni);row.appendChild(ai);row.appendChild(pb);row.appendChild(db);
+    c.appendChild(row);
+  });
+}
+function sAddDebt(){S.debts.push({id:uid(),name:'',balance:0,paid:0});saveAll();renderSDebts();}
+
+/* ── HISTORY ── */
+function archivePeriod(){
+  const hist=ld(K.history,[]);
+  const now=new Date();
+  const label=now.toLocaleString('default',{month:'long',year:'numeric'});
+  const key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+Date.now();
+  const entry={key,label,date:now.toISOString(),deposits:[...S.deposits],totalIn:S.deposits.reduce((s,d)=>s+d.amount,0),phase:S.phase};
+  hist.unshift(entry);if(hist.length>36)hist.pop();sv(K.history,hist);
+  S.deposits=[];S.balances={};saveAll();renderAll();toast('Archived ✓');
+}
+function openHistory(){document.getElementById('history-panel').classList.remove('hidden');renderHistory();}
+function closeHistory(){document.getElementById('history-panel').classList.add('hidden');}
+function renderHistory(){
+  const hist=ld(K.history,[]);
+  const banner=document.getElementById('hist-banner');const list=document.getElementById('hist-list');
+  if(!hist.length){banner.innerHTML='';list.innerHTML='<div style="color:var(--text3);text-align:center;padding:40px;font-size:14px;">No archives yet.</div>';return;}
+  const totals=hist.map(h=>h.totalIn);
+  const allTime=totals.reduce((s,v)=>s+v,0);
+  banner.innerHTML=`<div class="stat"><div class="stat-lbl">All Time</div><div class="stat-val">$${fmt(allTime)}</div></div>
+    <div class="stat"><div class="stat-lbl">Avg Period</div><div class="stat-val">$${fmt(allTime/hist.length)}</div></div>
+    <div class="stat"><div class="stat-lbl">Best Period</div><div class="stat-val">$${fmt(Math.max(...totals))}</div></div>`;
+  list.innerHTML='';
+  hist.forEach(h=>{
+    const card=document.createElement('div');card.className='hist-card';
+    card.innerHTML=`<div class="hist-card-top"><div class="hist-mo">${esc(h.label)}</div><div class="hist-total">$${fmt(h.totalIn)}</div></div>
+      <div class="hist-meta">${h.deposits.length} payments · Phase ${h.phase||1}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="exportHistCSV('${esc(h.key)}')">⬇ CSV</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+function exportHistCSV(key){const h=ld(K.history,[]).find(x=>x.key===key);if(h)dlFile(buildCSV(h.deposits),h.label.replace(/\s/g,'-')+'.csv','text/csv');}
+
+/* ── EXPORT ── */
+function buildCSV(deps){
+  const rows=[['Date','Source','Amount','Phase']];
+  (deps||[]).forEach(d=>rows.push([new Date(d.date).toLocaleDateString(),d.source,d.amount.toFixed(2),d.phase||1]));
+  return rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+}
+function exportCSV(){dlFile(buildCSV(S.deposits),'payments.csv','text/csv');toast('CSV downloaded');}
+function exportReport(){
+  const total=S.deposits.reduce((s,d)=>s+d.amount,0);
+  const bt=totalBillsTarget();
+  const funded=S.groups.reduce((s,g)=>s+g.bills.reduce((ss,b)=>ss+(S.balances[b.id]||0),0),0);
+  const ef=S.buckets.find(b=>b.isEF);
+  let o=`BUDGET REPORT — ${new Date().toLocaleString()}\n${'='.repeat(40)}\n`;
+  o+=`Phase: ${S.phase}\nTotal Received: $${fmt(total)}\nPayments: ${S.deposits.length}\n`;
+  o+=`Bills Funded: $${fmt(funded)} of $${fmt(bt)}\n`;
+  o+=`Emergency Fund: $${fmt(ef?S.balances[ef.id]||0:0)} of $2,500\n\n`;
+  o+=`PAYMENTS:\n`;
+  S.deposits.forEach(d=>{o+=`  ${new Date(d.date).toLocaleDateString()} | ${d.source} | $${fmt(d.amount)}\n`;});
+  dlFile(o,'budget-report.txt','text/plain');toast('Report downloaded');
+}
+function copyClip(){
+  const total=S.deposits.reduce((s,d)=>s+d.amount,0);
+  navigator.clipboard.writeText(`${S.name} — $${fmt(total)} across ${S.deposits.length} payments. Phase ${S.phase}.`).then(()=>toast('Copied!')).catch(()=>toast('Copy failed'));
+}
+function dlFile(content,name,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;a.click();}
+
+/* ── RESET ── */
+function resetAll(){Object.values(K).forEach(k=>localStorage.removeItem(k));location.reload();}
+
+/* ── CONFIRM ── */
+let confCB=null;
+function confirmDo(title,msg,cb){
+  document.getElementById('conf-title').innerHTML=title;document.getElementById('conf-msg').textContent=msg;
+  document.getElementById('confirm-modal').classList.remove('hidden');confCB=cb;
+}
+document.getElementById('conf-cancel').addEventListener('click',()=>{document.getElementById('confirm-modal').classList.add('hidden');confCB=null;});
+document.getElementById('conf-ok').addEventListener('click',()=>{document.getElementById('confirm-modal').classList.add('hidden');if(confCB){confCB();confCB=null;}});
+
+/* ── TOAST ── */
+let toastT=null;
+function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400);}
+
+/* ── UTILS ── */
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36);}
+function fmt(n){return parseFloat(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+init();
+</script>
+</body>
+</html>
